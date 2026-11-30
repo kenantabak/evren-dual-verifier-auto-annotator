@@ -1,30 +1,14 @@
-# EVREN Dual-Verifier Auto-Annotator
+# EVREN Dual-Verifier Auto-Annotator (`evren-dual-verifier-auto-annotator`)
 
-[![CI](https://github.com/kenantabak/evren-dual-verifier-auto-annotator/actions/workflows/ci.yml/badge.svg)](https://github.com/kenantabak/evren-dual-verifier-auto-annotator/actions/workflows/ci.yml)
-[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
+Two-stage consensus auto-annotation engine combining **dataset-specific Object Detection Teachers** with **independent Zero-Shot Vision-Language Detectors (`GroundingDINO`)** to eliminate single-model hallucinations in community dataset curation.
 
-Dual-architecture (**Domain Teacher Detector + GroundingDINO Zero-Shot Verifier**) consensus auto-annotation toolkit built for high-precision object detection dataset curation across the EVREN Computer Vision ecosystem (**400+ Grade-A datasets · 200+ models · 29+ HF models · 19+ HF datasets · 4 HF Spaces**).
+## Architecture
 
-## Quickstart
+1. **Stage 1 — Domain-Adapted YOLO Teacher**: Trained on the target dataset's ground-truth split (`val P >= 0.45` quality gate).
+2. **Stage 2 — Independent Transformer VLM Cross-Verification**: Requires spatial (`IoU >= 0.48`) and semantic agreement from `GroundingDINO-base`.
+3. **Stage 3 — Non-Overlapping Missing-Box Discovery**: Proposes only unannotated objects with `IoU < 0.15` against existing ground truth.
 
-```bash
-git clone https://github.com/kenantabak/evren-dual-verifier-auto-annotator.git
-cd evren-dual-verifier-auto-annotator
-pip install -e ".[dev]"
-pytest -v
-```
+## Links
 
-## Minimal Usage
-
-```python
-from dual_annotator.consensus import BoxPred, fuse_teacher_and_verifier
-
-teacher = [BoxPred(cls=0, conf=0.88, xyxy=(10, 10, 120, 120))]
-verifier = [BoxPred(cls=0, conf=0.72, xyxy=(12, 12, 118, 121))]
-accepted = fuse_teacher_and_verifier(teacher, verifier, iou_thr=0.50)
-print(accepted)
-```
-
-## Ecosystem Links
-- **Hugging Face:** [huggingface.co/kenantabak](https://huggingface.co/kenantabak)
-- **Dev.to Technical Articles (16/16):** [dev.to/kenantabak](https://dev.to/kenantabak)
+- **EVREN Profile (431 Datasets · 233 Models):** [Kenan Tabak (`@u19979974710e`)](https://evren.ssyz.org.tr/users/u19979974710e)
+- **Hugging Face Hub (19 Models · 10 Dataset Suites · 4 Spaces):** [huggingface.co/kenantabak](https://huggingface.co/kenantabak)
